@@ -140,3 +140,30 @@ nav {
   font-variant-numeric: tabular-nums;
   color: var(--cor-texto-suave);
 }
+
+/*
+ * Menu preso na janela: a página pode ser longa, mas o menu fica sempre com a altura da tela,
+ * com o "Sair" e a versão à vista. Só vale quando o menu está ao LADO do conteúdo (248 + 560 px);
+ * em tela mais estreita ele fica em cima e rola junto com a página.
+ */
+@media (min-width: 808px) {
+  .lateral {
+    position: sticky;
+    top: 0;
+    z-index: 20; /* o painel de notificações abre por cima do conteúdo */
+    align-self: flex-start;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Janela baixa demais para todos os links: rola só a lista deles, não o menu inteiro
+     (um overflow no menu inteiro cortaria o painel de notificações, que é mais largo que ele). */
+  nav {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    /* folga para o anel de foco dos links não ser cortado */
+    margin: -4px;
+    padding: 4px;
+  }
+}
