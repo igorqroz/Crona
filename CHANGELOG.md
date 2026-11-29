@@ -8,8 +8,25 @@ e os números seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - **CORREÇÃO** (1.2.1): só conserto de bug.
 
 A versão fica em dois lugares, que mudam **juntos**: a `version` do `frontend/package.json` e a `<version>` do
-`backend/pom.xml`. O CI confere que os dois são iguais. Ela aparece no pé do menu lateral ("Crona v1.2.0") e em
+`backend/pom.xml`. O CI confere que os dois são iguais. Ela aparece no pé do menu lateral ("Crona v1.3.0") e em
 `GET /actuator/info`. Cada versão lançada vira uma tag `vX.Y.Z` e uma Release no GitHub.
+
+## [1.3.0] - 2026-11-29
+
+### Novo
+- **Cadastros > Regras de férias** (só o RH): antecedência mínima, limite por departamento, limite da empresa toda e
+  confirmação do RH, com uma prévia do efeito de cada regra. A API ganhou `GET/PUT /configuracao-ferias` (PR #45).
+- Testes E2E das telas de Cadastros (PR #44).
+
+### Mudou
+- Todas as telas usam as mesmas peças visuais: cabeçalhos, selos, avisos, estados vazios, filtros e campos
+  (PRs #40 e #41). "Tentar de novo" virou botão.
+- Os feriados nacionais agora são calculados pelo sistema e cadastrados 10 anos à frente (PR #46).
+
+### Corrigido
+- O leitor de tela lia duas vezes a dica e o erro dos campos (PRs #42 e #43).
+- BUG-08: o Crona só tinha os feriados de 2026 e 2027 (PR #46).
+- BUG-09: em páginas longas, o menu lateral esticava e o "Sair" ficava fora da tela (PR #47).
 
 ## [1.2.0] - 2026-11-27
 
@@ -51,6 +68,7 @@ Primeira versão no ar (crona.onrender.com): login, saldo e períodos aquisitivo
 CLT e da empresa, troca de período entre colegas, aprovações do gestor e do RH, aviso de férias em PDF, notificações,
 calendário da equipe, Docker e CI (até o PR #20).
 
+[1.3.0]: https://github.com/igorqroz/Crona/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/igorqroz/Crona/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/igorqroz/Crona/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/igorqroz/Crona/releases/tag/v1.0.0
