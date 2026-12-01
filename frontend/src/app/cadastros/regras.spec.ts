@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { DepartamentoResumo, RegrasDaEmpresa, RegrasDaEmpresaComContexto } from '../nucleo/modelos';
@@ -50,7 +51,7 @@ describe('Regras', () => {
   function criar() {
     TestBed.configureTestingModule({
       imports: [Regras],
-      providers: [{ provide: CadastrosApi, useValue: api }],
+      providers: [provideRouter([]), { provide: CadastrosApi, useValue: api }],
     });
     const fixture = TestBed.createComponent(Regras);
     fixture.detectChanges();
@@ -94,6 +95,13 @@ describe('Regras', () => {
     expect(campo('limite')).toBeNull(); // desligada: o campo nem aparece
     expect(cartao('empresa').textContent).toContain('Desligada: só vale o limite de cada departamento.');
     expect(barra()).toBeNull();
+  });
+
+  it('o pé da tela leva para os Períodos restritos (as outras datas que a empresa bloqueia)', () => {
+    const { elemento } = criar();
+
+    const link = elemento.querySelector<HTMLAnchorElement>('a[href="/cadastros/periodos-restritos"]')!;
+    expect(link.textContent?.trim()).toBe('Períodos restritos');
   });
 
   it('cada chave é um switch com o título do cartão como nome', () => {

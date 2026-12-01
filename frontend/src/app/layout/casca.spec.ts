@@ -100,15 +100,16 @@ describe('Casca', () => {
       expect(menu()).toContain('Calendário da equipe');
     });
 
-    it('RH (ADMIN): só ele vê a seção Cadastros, com Departamentos, Colaboradores e Regras de férias', () => {
+    it('RH (ADMIN): só ele vê a seção Cadastros, com os 4 itens', () => {
       const { elemento, menu, linkPara } = criar('ADMIN', 'Rafael Costa');
 
       const grupos = [...elemento.querySelectorAll('.titulo-do-grupo')].map((g) => g.textContent);
       expect(grupos).toEqual(['Gestão', 'Cadastros']);
-      expect(menu().slice(-3)).toEqual(['Departamentos', 'Colaboradores', 'Regras de férias']);
+      expect(menu().slice(-4)).toEqual(['Departamentos', 'Colaboradores', 'Regras de férias', 'Períodos restritos']);
       expect(linkPara('Departamentos').getAttribute('href')).toBe('/cadastros/departamentos');
       expect(linkPara('Colaboradores').getAttribute('href')).toBe('/cadastros/colaboradores');
       expect(linkPara('Regras de férias').getAttribute('href')).toBe('/cadastros/regras');
+      expect(linkPara('Períodos restritos').getAttribute('href')).toBe('/cadastros/periodos-restritos');
     });
 
     it.each(['COLABORADOR', 'GESTOR'] as const)('%s: não vê a seção Cadastros', (perfil) => {
@@ -118,6 +119,7 @@ describe('Casca', () => {
       expect(menu()).not.toContain('Departamentos');
       expect(menu()).not.toContain('Colaboradores');
       expect(menu()).not.toContain('Regras de férias');
+      expect(menu()).not.toContain('Períodos restritos');
     });
   });
 
