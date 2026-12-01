@@ -340,3 +340,26 @@ export interface RegrasDaEmpresaComContexto extends RegrasDaEmpresa {
   pessoasAtivas: number;
   pedidosAguardandoRh: number;
 }
+
+// ------------------------------------------------------------------ períodos restritos (Cadastros 3b)
+
+export type TipoDeRestricao = 'ALERTA' | 'BLOQUEIO';
+
+/** GET /periodos-restritos. departamento nulo = vale para a empresa toda. */
+export interface PeriodoRestrito {
+  id: number;
+  motivo: string;
+  dataInicio: string;
+  dataFim: string;
+  departamento: Referencia | null;
+  tipo: TipoDeRestricao;
+}
+
+/** POST e PUT /periodos-restritos. */
+export interface DadosDoPeriodo {
+  motivo: string;
+  dataInicio: string;
+  dataFim: string;
+  departamentoId: number | null;
+  tipo: TipoDeRestricao;
+}

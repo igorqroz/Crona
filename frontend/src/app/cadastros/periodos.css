@@ -1,0 +1,111 @@
+/* Cadastros > Períodos restritos. As peças vêm do styles.css (P2); aqui ficam a lista e a tabela. */
+
+:host {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lista {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.lista-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.sem-itens {
+  margin: 0;
+  padding: 20px;
+}
+
+.rolagem {
+  position: relative; /* prende o .so-leitor aqui dentro, sem alargar a página */
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: var(--texto-14);
+}
+
+th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  text-align: left;
+  font-size: var(--texto-12);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto-secundario);
+  vertical-align: middle;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 20px;
+}
+
+.numero {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.numero strong {
+  display: block;
+  color: var(--cor-texto);
+}
+
+.acoes {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.botao-texto.perigo {
+  color: var(--cor-perigo);
+}
+
+.confirmar td {
+  background: var(--cor-perigo-fundo);
+  color: var(--cor-perigo-escura);
+}
+
+.confirmar div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.botoes {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

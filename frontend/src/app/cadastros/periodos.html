@@ -1,0 +1,131 @@
+<header class="topo-pagina">
+  <div class="topo-pagina-texto">
+    <span class="secao">Cadastros</span>
+    <h1>Períodos restritos</h1>
+    <p>Datas em que a empresa, ou um departamento, precisa de todo mundo trabalhando. O Crona confere cada pedido de férias contra elas.</p>
+  </div>
+  @if (estado() === 'pronto' && periodos().length > 0) {
+    <button class="botao botao-primario" type="button" (click)="abrirNovo($event)">Novo período</button>
+  }
+</header>
+
+@if (feito(); as texto) {
+  <div id="feito" class="aviso aviso-sucesso" role="status" tabindex="-1">
+    <crona-icone nome="check" [tamanho]="18" [espessura]="2" />
+    <span class="aviso-texto">{{ texto }}</span>
+  </div>
+}
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="texto-suave">Carregando…</p>
+  }
+
+  @case ('erro') {
+    <div class="aviso aviso-erro" role="alert">
+      <crona-icone nome="alerta" [tamanho]="18" [espessura]="2" />
+      <span class="aviso-texto">Não foi possível carregar os períodos.</span>
+      <button class="botao botao-secundario" type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+
+  @case ('pronto') {
+    @if (periodos().length === 0) {
+      <div class="vazio">
+        <strong>Nenhum período restrito</strong>
+        <p>Cadastre as datas em que a empresa precisa de todo mundo, como o fechamento do mês ou a alta temporada.</p>
+        <button class="botao botao-primario" type="button" (click)="abrirNovo($event)">Cadastrar o primeiro período</button>
+      </div>
+    } @else {
+      <section class="cartao lista" aria-label="Lista de períodos">
+        <div class="lista-topo">
+          <div class="segmentado" role="group" aria-label="Quais períodos">
+            <button type="button" [attr.aria-pressed]="aba() === 'proximos'" (click)="aba.set('proximos'); excluindo.set(null)">
+              Próximos · {{ separados().proximos.length }}
+            </button>
+            <button type="button" [attr.aria-pressed]="aba() === 'passados'" (click)="aba.set('passados'); excluindo.set(null)">
+              Passados · {{ separados().passados.length }}
+            </button>
+          </div>
+          <span class="texto-suave">Bloqueio: o pedido não pode ser enviado. Alerta: pode, e quem aprova vê o aviso.</span>
+        </div>
+
+        @if (visiveis().length === 0) {
+          <p class="texto-suave sem-itens">{{ aba() === 'proximos' ? 'Nenhum período pela frente.' : 'Nenhum período passado.' }}</p>
+        } @else {
+          <div class="rolagem">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Datas</th>
+                  <th scope="col">Motivo</th>
+                  <th scope="col">Vale para</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col"><span class="so-leitor">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of visiveis(); track p.id) {
+                  <tr>
+                    <td class="numero">
+                      <strong>{{ datasDoPeriodo(p.dataInicio, p.dataFim) }}</strong>
+                      <span class="texto-suave">{{ duracao(p.dataInicio, p.dataFim) }}</span>
+                    </td>
+                    <td>{{ p.motivo }}</td>
+                    <td>{{ p.departamento?.nome ?? 'Empresa toda' }}</td>
+                    <td>
+                      <span class="selo" [class.selo-perigo]="p.tipo === 'BLOQUEIO'" [class.selo-alerta]="p.tipo === 'ALERTA'">
+                        {{ p.tipo === 'BLOQUEIO' ? 'Bloqueio' : 'Alerta' }}
+                      </span>
+                    </td>
+                    <td class="acoes">
+                      <button class="botao botao-texto" type="button" [attr.aria-label]="'Editar ' + p.motivo" (click)="abrirEdicao(p, $event)">
+                        Editar
+                      </button>
+                      <button
+                        [id]="'excluir-' + p.id"
+                        class="botao botao-texto perigo"
+                        type="button"
+                        [attr.aria-label]="'Excluir ' + p.motivo"
+                        (click)="pedirExclusao(p)"
+                      >
+                        Excluir
+                      </button>
+                    </td>
+                  </tr>
+                  @if (excluindo() === p.id) {
+                    <tr class="confirmar">
+                      <td colspan="5">
+                        <div role="group" [attr.aria-label]="'Excluir ' + p.motivo">
+                          <span>Excluir “{{ p.motivo }}”? Os pedidos novos deixam de ser conferidos contra estas datas.</span>
+                          @if (erroAoExcluir(); as e) {
+                            <span class="campo-erro" role="alert">{{ e }}</span>
+                          }
+                          <span class="botoes">
+                            <button [id]="'voltar-excluir-' + p.id" class="botao botao-secundario" type="button" (click)="cancelarExclusao(p)">
+                              Voltar
+                            </button>
+                            <button class="botao botao-perigo" type="button" [disabled]="ocupado()" (click)="excluir(p)">Excluir período</button>
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
+}
+
+@if (painel(); as p) {
+  <crona-painel-periodo
+    [periodo]="p === 'novo' ? null : p"
+    [departamentos]="departamentos()"
+    (fechou)="fecharPainel()"
+    (salvou)="salvou($event)"
+  />
+}
