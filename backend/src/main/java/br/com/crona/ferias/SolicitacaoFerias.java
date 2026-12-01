@@ -11,6 +11,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -85,6 +86,14 @@ public class SolicitacaoFerias extends EntidadeBase {
 
     @Column(name = "motivo_cancelamento", length = 500)
     private String motivoCancelamento;
+
+    /**
+     * Trava otimista: quem preenche e confere é o Hibernate. Se outra transação gravou este
+     * pedido depois que ele foi lido, a gravação falha em vez de apagar a mudança da outra.
+     */
+    @Version
+    @Column(name = "versao", nullable = false)
+    private long versao;
 
     protected SolicitacaoFerias() {
     }

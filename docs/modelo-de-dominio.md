@@ -192,6 +192,12 @@ Os `id` são `BIGINT` gerados pelo banco. É simples, rápido e combina bem com 
 ### 3.10 Nomes em português
 Tabelas e colunas usam os termos da CLT (`periodo_aquisitivo`, `abono`), porque traduzir esses termos para o inglês mais confunde do que ajuda. Padrão: `snake_case` no banco e `camelCase` no Java.
 
+### 3.11 Alterações simultâneas (trava otimista)
+`solicitacao_ferias` e `negociacao` têm a coluna `versao` (V6, `@Version` no Java). Cada gravação só vale se a versão ainda for a que foi lida, e soma 1. Se o colaborador cancela enquanto o gestor aprova, vale quem gravou primeiro; o outro recebe **409** e nada dele é salvo.
+
+- **Alternativa:** travar a linha na leitura (trava pessimista). É o que o envio e a aprovação já fazem nos períodos aquisitivos, para o saldo, mas exige lembrar da trava em cada operação nova. A versão protege todas sozinha.
+- **Atenção:** um `UPDATE` feito à mão ou em lote (`@Modifying`) não soma a versão sozinho.
+
 ## 4. O que ficou de fora (por enquanto)
 
 - **Limite financeiro em R$ (EMP-04):** precisaria do salário de cada colaborador, que é um dado sensível. Por enquanto o limite é por **número de pessoas**. Depende da dúvida em aberto no documento de regras.

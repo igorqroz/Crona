@@ -14,6 +14,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -80,6 +81,11 @@ public class Negociacao extends EntidadeBase {
 
     @Column(name = "mensagem_decisao", length = 500)
     private String mensagemDecisao;
+
+    /** Trava otimista, como em {@link SolicitacaoFerias}: quem preenche e confere é o Hibernate. */
+    @Version
+    @Column(name = "versao", nullable = false)
+    private long versao;
 
     /*
      * Um-para-muitos: uma negociação tem várias propostas (as rodadas).
