@@ -1,0 +1,104 @@
+<div class="fundo" (click)="fechou.emit()" aria-hidden="true"></div>
+
+<div #janela class="janela" role="dialog" aria-modal="true" aria-labelledby="periodo-titulo">
+  <header class="cabecalho">
+    <div class="cabecalho-texto">
+      <h2 id="periodo-titulo">{{ novo() ? 'Novo período restrito' : 'Editar período' }}</h2>
+    </div>
+    <button class="fechar" type="button" aria-label="Fechar" (click)="fechou.emit()">
+      <crona-icone nome="x" [tamanho]="20" />
+    </button>
+  </header>
+
+  <form id="periodo-formulario" class="corpo" novalidate (submit)="$event.preventDefault(); salvar()">
+    <label class="campo">
+      <span id="rotulo-motivo">Motivo</span>
+      <input
+        id="periodo-motivo"
+        aria-labelledby="rotulo-motivo"
+        type="text"
+        autocomplete="off"
+        maxlength="200"
+        [value]="motivo()"
+        (input)="mudou('motivo', () => motivo.set(valor($event)))"
+        [attr.aria-invalid]="erros().motivo ? true : null"
+        [attr.aria-describedby]="erros().motivo ? 'erro-motivo' : 'dica-motivo'"
+      />
+      @if (erros().motivo; as e) {
+        <span id="erro-motivo" class="campo-erro">{{ e }}</span>
+      } @else {
+        <span id="dica-motivo" class="campo-dica">Aparece para quem pede férias nessas datas. Ex.: "Fechamento do ano".</span>
+      }
+    </label>
+
+    <div class="duas-datas">
+      <label class="campo">
+        <span id="rotulo-inicio">Primeiro dia</span>
+        <input
+          aria-labelledby="rotulo-inicio"
+          type="date"
+          [value]="dataInicio()"
+          (input)="mudou('dataInicio', () => dataInicio.set(valor($event)))"
+          [attr.aria-invalid]="erros().dataInicio ? true : null"
+          [attr.aria-describedby]="erros().dataInicio ? 'erro-inicio' : null"
+        />
+        @if (erros().dataInicio; as e) {
+          <span id="erro-inicio" class="campo-erro">{{ e }}</span>
+        }
+      </label>
+      <label class="campo">
+        <span id="rotulo-fim">Último dia</span>
+        <input
+          aria-labelledby="rotulo-fim"
+          type="date"
+          [value]="dataFim()"
+          (input)="mudou('dataFim', () => dataFim.set(valor($event)))"
+          [attr.aria-invalid]="erros().dataFim ? true : null"
+          [attr.aria-describedby]="erros().dataFim ? 'erro-fim' : null"
+        />
+        @if (erros().dataFim; as e) {
+          <span id="erro-fim" class="campo-erro">{{ e }}</span>
+        }
+      </label>
+    </div>
+
+    <label class="campo">
+      <span id="rotulo-vale">Vale para</span>
+      <select aria-labelledby="rotulo-vale" (change)="departamentoId.set(numeroOuNulo(valor($event)))">
+        <option value="" [selected]="departamentoId() === null">Empresa toda</option>
+        @for (d of departamentos(); track d.id) {
+          <option [value]="d.id" [selected]="d.id === departamentoId()">{{ d.nome }}</option>
+        }
+      </select>
+    </label>
+
+    <fieldset>
+      <legend>O que acontece com um pedido nessas datas</legend>
+      <div class="perfis">
+        @for (t of tipos; track t.valor) {
+          <label class="perfil" [class.escolhido]="tipo() === t.valor">
+            <input type="radio" name="tipo" [value]="t.valor" [checked]="tipo() === t.valor" (change)="tipo.set(t.valor)" />
+            <span class="perfil-texto">
+              <strong>{{ t.nome }}</strong>
+              <span>{{ t.descricao }}</span>
+            </span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    @if (erroGeral(); as e) {
+      <div class="aviso aviso-erro" role="alert">
+        <crona-icone nome="alerta" [tamanho]="18" [espessura]="2" />
+        <span class="aviso-texto">{{ e }}</span>
+      </div>
+    }
+  </form>
+
+  <footer class="rodape">
+    <button class="botao botao-secundario" type="button" (click)="fechou.emit()">Cancelar</button>
+    <button class="botao botao-primario" type="submit" form="periodo-formulario" [disabled]="ocupado()">
+      {{ novo() ? 'Criar período' : 'Salvar alterações' }}
+    </button>
+  </footer>
+</div>

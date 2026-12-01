@@ -1,6 +1,7 @@
 package br.com.crona.ferias;
 
 import br.com.crona.compartilhado.EntidadeBase;
+import br.com.crona.compartilhado.erro.RegraVioladaException;
 import br.com.crona.departamento.Departamento;
 import br.com.crona.empresa.Empresa;
 import jakarta.persistence.Column;
@@ -44,6 +45,24 @@ public class PeriodoRestrito extends EntidadeBase {
     private String motivo;
 
     protected PeriodoRestrito() {
+    }
+
+    /** Cadastros 3b: um período novo da empresa. */
+    public PeriodoRestrito(Empresa empresa, String motivo, LocalDate dataInicio, LocalDate dataFim,
+                           Departamento departamento, Tipo tipo) {
+        this.empresa = empresa;
+        alterar(motivo, dataInicio, dataFim, departamento, tipo);
+    }
+
+    public void alterar(String motivo, LocalDate dataInicio, LocalDate dataFim, Departamento departamento, Tipo tipo) {
+        if (dataFim.isBefore(dataInicio)) {
+            throw new RegraVioladaException("O último dia precisa ser igual ou depois do primeiro.");
+        }
+        this.motivo = motivo.trim();
+        this.dataInicio = dataInicio;
+        this.dataFim = dataFim;
+        this.departamento = departamento;
+        this.tipo = tipo;
     }
 
     /** Nulo = vale para a empresa toda. */

@@ -189,3 +189,10 @@ legend {
   border-top: 1px solid var(--cor-borda);
   background: var(--cor-superficie);
 }
+
+/* Cadastros 3b (painel de período, que usa este mesmo arquivo): as duas datas lado a lado. */
+.duas-datas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}

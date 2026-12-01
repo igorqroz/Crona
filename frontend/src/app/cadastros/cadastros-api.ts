@@ -4,12 +4,14 @@ import { map } from 'rxjs';
 
 import {
   Colaborador,
+  DadosDoPeriodo,
   DadosDoColaborador,
   DepartamentoResumo,
   RegrasDaEmpresa,
   RegrasDaEmpresaComContexto,
   FiltrosDeColaboradores,
   Pagina,
+  PeriodoRestrito,
   Referencia,
 } from '../nucleo/modelos';
 
@@ -118,5 +120,23 @@ export class CadastrosApi {
 
   salvarRegras(regras: RegrasDaEmpresa) {
     return this.http.put<RegrasDaEmpresaComContexto>('/api/configuracao-ferias', regras);
+  }
+
+  // ------------------------------------------------------------------ períodos restritos (Cadastros 3b)
+
+  periodosRestritos() {
+    return this.http.get<PeriodoRestrito[]>('/api/periodos-restritos');
+  }
+
+  criarPeriodo(dados: DadosDoPeriodo) {
+    return this.http.post<PeriodoRestrito>('/api/periodos-restritos', dados);
+  }
+
+  alterarPeriodo(id: number, dados: DadosDoPeriodo) {
+    return this.http.put<PeriodoRestrito>(`/api/periodos-restritos/${id}`, dados);
+  }
+
+  excluirPeriodo(id: number) {
+    return this.http.delete<void>(`/api/periodos-restritos/${id}`);
   }
 }

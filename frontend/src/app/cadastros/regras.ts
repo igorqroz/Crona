@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, ElementRef, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { Icone } from '../compartilhado/icone';
@@ -14,7 +15,7 @@ import { departamentosVazios, ErrosDasRegras, mudou, previaDosDepartamentos, pri
  */
 @Component({
   selector: 'crona-regras',
-  imports: [Icone],
+  imports: [Icone, RouterLink],
   templateUrl: './regras.html',
   styleUrl: './regras.css',
 })

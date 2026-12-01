@@ -33,4 +33,11 @@ public interface PeriodoRestritoRepository extends JpaRepository<PeriodoRestrito
     List<PeriodoRestrito> daEmpresaQueEncostam(@Param("empresaId") Long empresaId,
                                                @Param("inicio") LocalDate inicio,
                                                @Param("fim") LocalDate fim);
+
+    // Cadastros 3b: a lista da tela (o departamento vem junto, sem N+1) e a busca de um período da empresa.
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "departamento")
+    List<PeriodoRestrito> findByEmpresaIdOrderByDataInicioAsc(Long empresaId);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "departamento")
+    java.util.Optional<PeriodoRestrito> findByIdAndEmpresaId(Long id, Long empresaId);
 }

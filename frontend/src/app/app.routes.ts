@@ -71,6 +71,12 @@ export const routes: Routes = [
         canActivate: [perfilGuard('ADMIN')],
         loadComponent: () => import('./cadastros/regras').then((m) => m.Regras),
       },
+      {
+        path: 'cadastros/periodos-restritos',
+        title: 'Períodos restritos · Crona',
+        canActivate: [perfilGuard('ADMIN')],
+        loadComponent: () => import('./cadastros/periodos').then((m) => m.Periodos),
+      },
       // As próximas telas. Por enquanto, um aviso de "em breve".
       {
         path: 'historico',
