@@ -61,6 +61,7 @@ Mais detalhes no [README](../README.md#cobertura-dos-testes) e no [README do E2E
 | Aprovar, recusar e aprovar em lote | ✅ | ✅ | ✅ (Aprovações) | ✅ (aprovar) |
 | Confirmação do RH (EMP-06) | ✅ | ✅ | ✅ (Aprovações) | — |
 | Cancelamento de férias aprovadas (RH) | ✅ | ✅ | ✅ (Aprovações) | ✅ |
+| Alterações simultâneas no pedido e na troca (o segundo a gravar leva 409) | — | ✅ (requisições sobrepostas) | — | — |
 | Troca de férias entre colegas | ✅ | ✅ | ✅ (Trocas e Aprovações) | — |
 | Aviso de férias em PDF | ✅ | ✅ | ✅ (Início) | — |
 | Notificações (sino) | — | ✅ | ✅ | — |
@@ -166,5 +167,5 @@ Antes de corrigir, descreva o bug assim:
 - Mais cenários E2E: **recusar pedido**, **troca de férias** e **RH confirmando**.
 - **E2E repetível sem recriar o banco.** O `ferias.spec.ts` aprova 15 dias da Ana a cada execução, e o saldo dela acaba depois de 2 ou 3 execuções. Com o cancelamento pelo RH, o teste pode devolver os dias no fim.
 - **Testes de API menos dependentes do banco.** O `NotificacaoApiTest` conta as notificações do Roberto e quebra se o banco local tiver sobras de um teste manual. Ele pode contar só as que o próprio teste criou.
-- **Concorrência no cancelamento.** Dois RHs cancelando as mesmas férias ao mesmo tempo podem gerar notificação em dobro, porque não há trava no pedido. É um risco de baixa probabilidade, ainda não confirmado por teste.
+- **Concorrência além do pedido e da troca.** Pedido e negociação têm trava otimista (`@Version`, 409), testada em `AlteracaoSimultaneaApiTest`. Falta avaliar os cadastros (colaborador, departamento, regras).
 - **Acessibilidade** com axe, junto com os testes do Playwright.

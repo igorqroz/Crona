@@ -3,6 +3,7 @@ package br.com.crona.compartilhado.erro;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -97,6 +98,13 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     public ProblemDetail ordenacaoInvalida(PropertyReferenceException e) {
         return problema(HttpStatus.BAD_REQUEST, "Dados inválidos",
                 "Não é possível ordenar por \"" + e.getPropertyName() + "\".");
+    }
+
+    // Duas pessoas mexeram no mesmo registro ao mesmo tempo (@Version): vale quem gravou primeiro.
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ProblemDetail alteradoPorOutraPessoa(OptimisticLockingFailureException e) {
+        return problema(HttpStatus.CONFLICT, "Conflito",
+                "Este registro foi alterado por outra pessoa. Atualize a tela e tente de novo.");
     }
 
     // Rede de segurança: o banco recusou por uma restrição (UNIQUE, FK, CHECK) que o
