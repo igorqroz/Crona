@@ -8,8 +8,20 @@ e os números seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - **CORREÇÃO** (1.2.1): só conserto de bug.
 
 A versão fica em dois lugares, que mudam **juntos**: a `version` do `frontend/package.json` e a `<version>` do
-`backend/pom.xml`. O CI confere que os dois são iguais. Ela aparece no pé do menu lateral ("Crona v1.3.0") e em
+`backend/pom.xml`. O CI confere que os dois são iguais. Ela aparece no pé do menu lateral ("Crona v1.4.0") e em
 `GET /actuator/info`. Cada versão lançada vira uma tag `vX.Y.Z` e uma Release no GitHub.
+
+## [1.4.0] - 2026-12-01
+
+### Novo
+- **Cadastros > Períodos restritos** (só o RH): datas em que a empresa, ou um departamento, precisa de todo mundo
+  trabalhando (fechamento do mês, alta temporada), como Alerta ou Bloqueio. A API ganhou
+  `GET/POST/PUT/DELETE /periodos-restritos`. Com isso, os Cadastros estão completos (PR #49).
+
+### Corrigido
+- Duas pessoas decidindo o mesmo pedido ao mesmo tempo (por exemplo, o RH cancelar enquanto o gestor aprova): vale a
+  primeira gravação, e a segunda recebe um aviso para atualizar a tela, em vez de um erro. Migração V6 no banco
+  (PR #50).
 
 ## [1.3.0] - 2026-11-29
 
@@ -68,6 +80,7 @@ Primeira versão no ar (crona.onrender.com): login, saldo e períodos aquisitivo
 CLT e da empresa, troca de período entre colegas, aprovações do gestor e do RH, aviso de férias em PDF, notificações,
 calendário da equipe, Docker e CI (até o PR #20).
 
+[1.4.0]: https://github.com/igorqroz/Crona/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/igorqroz/Crona/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/igorqroz/Crona/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/igorqroz/Crona/compare/v1.0.0...v1.1.0
