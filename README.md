@@ -236,6 +236,10 @@ Os erros seguem o padrão ProblemDetail (RFC 9457): `400` dado inválido, `401` 
 
 Em produção, a chave que assina os tokens vem da variável de ambiente `JWT_SEGREDO` (mínimo de 32 caracteres). Sem ela, a API não sobe.
 
+## Backup e recuperação
+
+Como copiar o banco, voltar no tempo no Neon e ensaiar uma restauração: [docs/backup-e-recuperacao.md](docs/backup-e-recuperacao.md).
+
 ## Protótipo
 
 Antes do código, a ideia foi validada com um protótipo navegável, feito em HTML e JavaScript, sem back-end. Para ver, abra [`docs/prototipo/index.html`](docs/prototipo/index.html) no navegador e entre com `adm@teste.com` / `1234`.
