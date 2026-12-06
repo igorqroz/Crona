@@ -26,6 +26,10 @@ application-local.properties
 # Anotações privadas (análises de outros sistemas, prints, rascunhos): nunca sobem
 /notas/
 
+# Backups do banco têm dados pessoais: nunca sobem (o repositório é público)
+*.dump
+/backups/
+
 # Sistema operacional
 .DS_Store
 Thumbs.db
