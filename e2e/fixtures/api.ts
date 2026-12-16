@@ -88,6 +88,24 @@ export async function feriasAprovadasPelaApi(
   return { id, ...datas };
 }
 
+/**
+ * Exclui pela API os períodos restritos cujo motivo começa com `prefixo`. Serve para LIMPAR:
+ * se um teste falha no meio, o período que ele criou fica no banco e atrapalharia a próxima execução.
+ * Devolve quantos excluiu.
+ */
+export async function excluirPeriodosRestritos(request: APIRequestContext, rh: Conta, prefixo: string): Promise<number> {
+  const headers = { Authorization: `Bearer ${await tokenDe(request, rh)}` };
+  const lista = await request.get('/api/periodos-restritos', { headers });
+  expect(lista.ok(), 'lista de períodos restritos pela API').toBeTruthy();
+
+  const doTeste = ((await lista.json()) as { id: number; motivo: string }[]).filter((p) => p.motivo.startsWith(prefixo));
+  for (const periodo of doTeste) {
+    const resposta = await request.delete(`/api/periodos-restritos/${periodo.id}`, { headers });
+    expect(resposta.ok(), `exclusão do período "${periodo.motivo}" pela API`).toBeTruthy();
+  }
+  return doTeste.length;
+}
+
 // ------------------------------------------------------------------ datas
 
 function hoje(): Date {

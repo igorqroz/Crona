@@ -2,7 +2,7 @@
 
 Este documento diz **o que** é testado no Crona, **onde** (em qual camada e com qual ferramenta), **o que fica de fora** e **quais regras** valem para todo PR. Ele é o mapa da qualidade do projeto: quem chega ao repositório lê aqui como os testes estão organizados antes de abrir o código.
 
-Situação em 24/11/2026: **257 testes no back-end, 168 no front-end e 11 E2E**, todos rodando no CI a cada Pull Request.
+Situação em 06/12/2026: **316 testes no back-end, 361 no front-end e 16 E2E**, todos rodando no CI a cada Pull Request.
 
 ## 1. Objetivo
 
@@ -21,13 +21,13 @@ Quando algo quebra, o objetivo é descobrir **no PR**, antes do merge, e não em
 Quanto mais baixo na pirâmide, mais rápido e barato é o teste. Por isso há muitos testes embaixo e poucos em cima. Cada camada testa o que só ela consegue testar bem.
 
 ```
-              /\        E2E (Playwright)             13    o sistema inteiro, no navegador
-             /  \       Componente (Vitest)          195   uma tela, com a API falsa
-            /    \      Integração da API (JUnit)    128   HTTP + banco de verdade
-           /      \     Unidade (JUnit e Vitest)     246   regras puras, em milissegundos
-          ----------                                       (150 no back + 96 no front)
+              /\        E2E (Playwright)             16    o sistema inteiro, no navegador
+             /  \       Componente (Vitest)          241   uma tela, com a API falsa
+            /    \      Integração da API (JUnit)    161   HTTP + banco de verdade
+           /      \     Unidade (JUnit e Vitest)     275   regras puras, em milissegundos
+          ----------                                       (155 no back + 120 no front)
 
-          Contagem de 27/11/2026: back 278, front 291, E2E 13.
+          Contagem de 06/12/2026: back 316, front 361, E2E 16.
 ```
 
 | Camada | Ferramenta | Onde fica | O que testa | Exemplo |
@@ -68,8 +68,8 @@ Mais detalhes no [README](../README.md#cobertura-dos-testes) e no [README do E2E
 | Calendário da equipe (gestão) | ✅ | ✅ | ✅ | — |
 | Cadastros > Departamentos (RH): lista com pessoas e limite, criar, renomear, excluir | ✅ (regras da tela) | ✅ | ✅ (tela, foco e menu) | ✅ (criar e excluir) |
 | Cadastros > Colaboradores (RH): busca, filtros, paginação, cadastrar, editar, desativar, reativar | ✅ (regras da tela) | ✅ | ✅ (lista e painel, foco e teclado) | ✅ (cadastrar, primeiro acesso, desativar) |
-| Cadastros > Regras de férias (RH): EMP-01, 03, 04 e 06, com prévia ao vivo | ✅ (contas e validação da tela) | ✅ (inclusive o efeito na simulação) | ✅ (chaves, prévia, salvar, EMP-06) | — |
-| Cadastros > Períodos restritos (RH, EMP-05): criar, editar, excluir, próximos e passados | ✅ (contas e validação) | ✅ (inclusive o efeito na simulação) | ✅ (lista, painel, foco) | — |
+| Cadastros > Regras de férias (RH): EMP-01, 03, 04 e 06, com prévia ao vivo | ✅ (contas e validação da tela) | ✅ (inclusive o efeito na simulação) | ✅ (chaves, prévia, salvar, EMP-06) | ✅ (mudar, descartar, salvar e recarregar) |
+| Cadastros > Períodos restritos (RH, EMP-05): criar, editar, excluir, próximos e passados | ✅ (contas e validação) | ✅ (inclusive o efeito na simulação) | ✅ (lista, painel, foco) | ✅ (o bloqueio impede o pedido; excluir libera) |
 | Versão do Crona (rodapé do menu, /actuator/info e o CI conferindo front = API) | — | ✅ | ✅ (menu) | — |
 
 ✅ coberto · ⚠️ parcial · — não coberto nesta camada
@@ -160,12 +160,13 @@ Antes de corrigir, descreva o bug assim:
 - **Testes do ponto de vista do usuário.** Os testes de componente e E2E acham os elementos pelo texto ou pelo nome acessível ("15 de março, ...", "Aprovar"), e não pelo código interno.
 - **Page Objects.** No E2E, cada tela é uma classe em `e2e/pages`. Se a tela muda, só a classe muda, e os cenários continuam iguais.
 - **Prova por mutação.** Para conferir que um teste pega defeitos de verdade, estraga-se o código de propósito e confirma-se que o teste falha. Depois o código volta ao original.
+- **E2E que não atrapalha os vizinhos.** Os arquivos E2E rodam em paralelo no mesmo banco. Um teste que muda algo que vale para todos (uma regra, um período restrito) escolhe um efeito pequeno e longe das datas dos outros testes, usa uma pessoa que só ele usa (o Bruno, no `regras-e-periodos.spec.ts`), desfaz a mudança no fim, e limpa pela API antes e depois, para uma falha no meio não deixar sobras para a próxima execução.
 
 ## 9. Próximos passos
 
 - Testes dos **guards** (`logadoGuard`, `perfilGuard`) e do **interceptor** que coloca o token.
 - Mais cenários E2E: **recusar pedido**, **troca de férias** e **RH confirmando**.
-- **E2E repetível sem recriar o banco.** O `ferias.spec.ts` aprova 15 dias da Ana a cada execução, e o saldo dela acaba depois de 2 ou 3 execuções. Com o cancelamento pelo RH, o teste pode devolver os dias no fim.
+- **E2E repetível sem recriar o banco.** O `ferias.spec.ts` aprova 15 dias da Ana a cada execução, e o saldo dela acaba depois de 2 ou 3 execuções (na 3ª rodada seguida, o `ferias.spec.ts` e o `cancelamento.spec.ts` falham com "A API não aceitou nenhuma data para Ana Lima"). Com o cancelamento pelo RH, o teste pode devolver os dias no fim. O `regras-e-periodos.spec.ts` já é repetível: rodou 3 vezes seguidas sem recriar o banco.
 - **Testes de API menos dependentes do banco.** O `NotificacaoApiTest` conta as notificações do Roberto e quebra se o banco local tiver sobras de um teste manual. Ele pode contar só as que o próprio teste criou.
 - **Concorrência além do pedido e da troca.** Pedido e negociação têm trava otimista (`@Version`, 409), testada em `AlteracaoSimultaneaApiTest`. Falta avaliar os cadastros (colaborador, departamento, regras).
 - **Acessibilidade** com axe, junto com os testes do Playwright.

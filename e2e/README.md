@@ -14,6 +14,10 @@ a partir de um código TypeScript.
 | [`specs/login.spec.ts`](specs/login.spec.ts) | Login certo, senha errada, campos vazios, `logadoGuard` (sem login volta para o login) e "Sair" |
 | [`specs/permissoes.spec.ts`](specs/permissoes.spec.ts) | Menu por perfil: colaboradora não vê Gestão; `perfilGuard` em `/aprovacoes`; gestor e RH abrem as Aprovações |
 | [`specs/ferias.spec.ts`](specs/ferias.spec.ts) | O fluxo principal com **duas pessoas**: Ana escolhe as datas no calendário e envia; Roberto acha o pedido e aprova; Ana recebe a notificação |
+| [`specs/cancelamento.spec.ts`](specs/cancelamento.spec.ts) | Rafael (RH) cancela as férias aprovadas da Ana, e ela é avisada com o motivo |
+| [`specs/cadastros.spec.ts`](specs/cadastros.spec.ts) | Rafael cria um departamento, cadastra uma pessoa nele, ela entra, e o RH desativa o acesso; no próprio cadastro, o RH não consegue se desativar (BUG-06) |
+| [`specs/regras-e-periodos.spec.ts`](specs/regras-e-periodos.spec.ts) | Rafael bloqueia datas da Engenharia e o Bruno não consegue pedir nelas; excluir o bloqueio libera. Rafael muda a antecedência mínima: descartar volta atrás, salvar fica no banco |
+| [`specs/menu-lateral.spec.ts`](specs/menu-lateral.spec.ts) | BUG-09: numa página longa, o "Sair" e a versão continuam na tela |
 
 Quem barra o acesso de verdade é a API. Isso já está nos testes do back-end (`SegurancaApiTest`, `PermissaoTest`).
 Aqui, o foco é o que a pessoa **vê**.
@@ -85,11 +89,14 @@ O `expect` do Playwright **espera sozinho** (até 5 s) a tela chegar no estado e
 e2e/
 ├── playwright.config.ts     endereço, navegador, idioma, fuso, o que guardar quando falha
 ├── fixtures/                os DADOS dos testes
-│   ├── contas.ts            as contas de exemplo (Ana, Roberto, Rafael)
-│   └── api.ts               ajudantes que falam direto com a API (token, datas válidas)
+│   ├── contas.ts            as contas de exemplo (Ana, Bruno, Roberto, Rafael)
+│   └── api.ts               ajudantes que falam direto com a API (token, datas válidas, limpeza)
 ├── pages/                   um PAGE OBJECT por tela: COMO mexer nela
 │   ├── login.page.ts        LoginPagina: abrir, tentarEntrar, entrar(conta)
-│   └── solicitar.page.ts    SolicitarPagina: o calendário e o resumo
+│   ├── solicitar.page.ts    SolicitarPagina: o calendário e o resumo
+│   ├── aprovacoes.page.ts   AprovacoesPagina: a lista e o detalhe dos pedidos
+│   ├── departamentos.page.ts, colaboradores.page.ts   os Cadastros de pessoas
+│   └── regras.page.ts, periodos.page.ts               as Regras de férias e os Períodos restritos
 └── specs/                   os CENÁRIOS (*.spec.ts): O QUE se testa
 ```
 
